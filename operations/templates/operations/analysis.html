@@ -1,0 +1,439 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Business Analytics Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'operations/dashboard.css' %}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+        <h2>Business AI</h2>
+
+        <a href="#">Dashboard</a>
+        <a href="#summary">Dataset Summary</a>
+        <a href="#date-filter">Date Range Filter</a>
+        <a href="#performance">Performance</a>
+        <a href="#insights">Business Insights</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#monthly">Monthly Sales Trend</a>
+        <a href="#data">Uploaded Data</a>
+
+    </div>
+
+
+    <!-- Main Content -->
+    <div class="main">
+
+        <!-- Header -->
+        <div class="header">
+
+            <h1>Business Analytics Dashboard</h1>
+            <p>Welcome to your business performance overview.</p>
+
+        </div>
+
+
+        <!-- Dataset Summary -->
+        <div class="section" id="summary">
+
+            <h2>Dataset Summary</h2>
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Total Rows</h3>
+                    <p>{{ total_rows }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Columns</h3>
+                    <p>{{ total_columns }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Products</h3>
+                    <p>{{ total_products }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Duplicate Records</h3>
+                    <p>{{ duplicate_rows }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Missing Values</h3>
+                    <p>{{ missing_values }}</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Date Range Filter -->
+        <div class="section" id="date-filter">
+
+            <h2>Filter Sales by Date</h2>
+
+            <form method="GET">
+
+                <label for="start_date">Start Date:</label>
+
+                <input
+                    type="date"
+                    id="start_date"
+                    name="start_date"
+                    value="{{ start_date }}"
+                >
+
+                <label for="end_date">End Date:</label>
+
+                <input
+                    type="date"
+                    id="end_date"
+                    name="end_date"
+                    value="{{ end_date }}"
+                >
+
+                <button type="submit">
+                    Apply Filter
+                </button>
+
+                <a href="{% url 'analyze_file' file_id %}">
+                    Clear Filter
+                </a>
+
+            </form>
+
+        </div>
+
+
+        <!-- Business Performance -->
+        <div class="section" id="performance">
+
+            <h2>Business Performance</h2>
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Total Revenue</h3>
+                    <p>₹{{ total_sales|floatformat:2 }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Average Sales</h3>
+                    <p>₹{{ average_sales|floatformat:2 }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Highest Sale</h3>
+                    <p>₹{{ highest_sale|floatformat:2 }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Lowest Sale</h3>
+                    <p>₹{{ lowest_sale|floatformat:2 }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Quantity Sold</h3>
+                    <p>{{ total_quantity }}</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Business Insights -->
+        <div class="section" id="insights">
+
+            <h2>Business Insights</h2>
+
+            <div class="cards">
+
+                <div class="card">
+
+                    <h3>Highest Revenue Product</h3>
+
+                    <p>{{ top_product }}</p>
+
+                    <small>
+                        Revenue: ₹{{ top_product_revenue|floatformat:2 }}
+                    </small>
+
+                </div>
+
+
+                <div class="card">
+
+                    <h3>Lowest Revenue Product</h3>
+
+                    <p>{{ lowest_product }}</p>
+
+                    <small>
+                        Revenue: ₹{{ lowest_product_revenue|floatformat:2 }}
+                    </small>
+
+                </div>
+
+
+                <div class="card">
+
+                    <h3>Best Performing Region</h3>
+
+                    <p>{{ best_region }}</p>
+
+                    <small>
+                        Revenue: ₹{{ best_region_revenue|floatformat:2 }}
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- Regional Revenue Contribution -->
+            <h3>Regional Revenue Contribution</h3>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Region</th>
+                            <th>Revenue Contribution</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for region, percentage in region_contribution.items %}
+
+                        <tr>
+                            <td>{{ region }}</td>
+                            <td>{{ percentage }}%</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- Analytics -->
+        <div id="analytics">
+
+            <!-- Product-wise Sales -->
+            <div class="section">
+
+                <h2>Product-wise Sales Analysis</h2>
+
+                <div class="chart-container">
+                    <canvas id="productChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- Region-wise Sales -->
+            <div class="section">
+
+                <h2>Region-wise Sales Analysis</h2>
+
+                <div class="chart-container">
+                    <canvas id="regionChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Monthly Sales Trend -->
+        <div class="section" id="monthly">
+
+            <h2>Monthly Sales Trend</h2>
+
+            <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <!-- Uploaded Data -->
+        <div class="section" id="data">
+
+            <h2>Uploaded CSV Data</h2>
+
+            <div class="table-container">
+                {{ data|safe }}
+            </div>
+
+        </div>
+
+
+        <!-- Download and Back Buttons -->
+
+        <a
+            href="{% url 'download_report' file_id %}?start_date={{ start_date }}&end_date={{ end_date }}"
+            class="back-link"
+        >
+            Download Excel Report
+        </a>
+
+        <a class="back-link" href="{% url 'upload_file' %}">
+            ← Back to Upload
+        </a>
+
+    </div>
+
+
+    <!-- Convert Django Data into JSON -->
+
+    {{ product_labels|json_script:"product-labels" }}
+    {{ product_values|json_script:"product-values" }}
+
+    {{ region_labels|json_script:"region-labels" }}
+    {{ region_values|json_script:"region-values" }}
+
+    {{ monthly_labels|json_script:"monthly-labels" }}
+    {{ monthly_values|json_script:"monthly-values" }}
+
+
+    <!-- Chart.js -->
+    <script>
+
+        // Product Data
+
+        const productLabels = JSON.parse(
+            document.getElementById('product-labels').textContent
+        );
+
+        const productValues = JSON.parse(
+            document.getElementById('product-values').textContent
+        );
+
+
+        // Product-wise Bar Chart
+
+        new Chart(document.getElementById('productChart'), {
+
+            type: 'bar',
+
+            data: {
+                labels: productLabels,
+
+                datasets: [{
+                    label: 'Product Sales',
+                    data: productValues,
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+
+        });
+
+
+        // Region Data
+
+        const regionLabels = JSON.parse(
+            document.getElementById('region-labels').textContent
+        );
+
+        const regionValues = JSON.parse(
+            document.getElementById('region-values').textContent
+        );
+
+
+        // Region-wise Doughnut Chart
+
+        new Chart(document.getElementById('regionChart'), {
+
+            type: 'doughnut',
+
+            data: {
+                labels: regionLabels,
+
+                datasets: [{
+                    label: 'Region Sales',
+                    data: regionValues,
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true
+            }
+
+        });
+
+
+        // Monthly Sales Data
+
+        const monthlyLabels = JSON.parse(
+            document.getElementById('monthly-labels').textContent
+        );
+
+        const monthlyValues = JSON.parse(
+            document.getElementById('monthly-values').textContent
+        );
+
+
+        // Monthly Sales Line Chart
+
+        new Chart(document.getElementById('monthlyChart'), {
+
+            type: 'line',
+
+            data: {
+                labels: monthlyLabels,
+
+                datasets: [{
+                    label: 'Monthly Revenue',
+                    data: monthlyValues,
+                    borderWidth: 2,
+                    tension: 0.3
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

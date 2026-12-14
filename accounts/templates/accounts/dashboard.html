@@ -1,0 +1,189 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Business Operations Assistant</title>
+
+    <link rel="stylesheet" href="{% static 'accounts/css/dashboard.css' %}">
+</head>
+
+<body>
+
+    <div class="dashboard-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">B</div>
+                <h2>Business<span>AI</span></h2>
+            </div>
+
+            <div class="sidebar-menu">
+
+                <p class="menu-heading">MAIN MENU</p>
+
+                <a href="{% url 'dashboard' %}" class="menu-item active">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="{% url 'upload_file' %}" class="menu-item">
+                    <span>📁</span> Business Files
+                </a>
+
+                <a href="{% url 'upload_file' %}" class="menu-item">
+                    <span>📊</span> Business Analytics
+                </a>
+
+                <a href="{% url 'ai_assistant' %}" class="menu-item">
+                    <span>🤖</span> AI Assistant
+                </a>
+
+            </div>
+
+            <!-- Logout -->
+            <div class="sidebar-bottom">
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="logout-button">
+                        ↪ Logout
+                    </button>
+                </form>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div>
+                    <h2>Dashboard</h2>
+                    <p>Welcome to your business workspace.</p>
+                </div>
+
+                <div class="user-profile">
+
+                    <div class="user-avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <span>{{ request.user.username }}</span>
+
+                </div>
+
+            </header>
+
+
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+
+                <div class="welcome-text">
+
+                    <p class="welcome-label">YOUR WORKSPACE</p>
+
+                    <h1>
+                        Hello, {{ request.user.username }}!
+                    </h1>
+
+                    <p>
+                        Welcome to your AI-Powered Business Operations Assistant.
+                        Manage your business data and explore intelligent insights.
+                    </p>
+
+                </div>
+
+                <div class="welcome-icon">
+                    🤖
+                </div>
+
+            </section>
+
+
+            <!-- Overview Section -->
+            <section class="dashboard-section">
+
+                <h2>Overview</h2>
+
+                <p class="section-description">
+                    Your business management tools are available here.
+                </p>
+
+
+                <div class="feature-grid">
+
+                    <!-- Business Files -->
+                    <a href="{% url 'upload_file' %}" class="feature-card">
+
+                        <div class="feature-icon blue">
+                            📁
+                        </div>
+
+                        <h3>Business Files</h3>
+
+                        <p>
+                            Upload and manage your business datasets.
+                        </p>
+
+                    </a>
+
+
+                    <!-- Analytics -->
+                    <a href="{% url 'upload_file' %}" class="feature-card">
+
+                        <div class="feature-icon green">
+                            📊
+                        </div>
+
+                        <h3>Business Analytics</h3>
+
+                        <p>
+                            Select your uploaded dataset and explore business insights.
+                        </p>
+
+                    </a>
+
+
+                    <!-- AI Assistant -->
+                    <a href="{% url 'ai_assistant' %}" class="feature-card">
+
+                        <div class="feature-icon purple">
+                            🤖
+                        </div>
+
+                        <h3>AI Assistant</h3>
+
+                        <p>
+                            Ask questions about your uploaded business data.
+                        </p>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <footer>
+
+                <p>
+                    AI-Powered Business Operations Assistant
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

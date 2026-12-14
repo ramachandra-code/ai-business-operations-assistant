@@ -1,0 +1,337 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Business AI | File Management</title>
+
+    <link rel="stylesheet"
+          href="{% static 'operations/upload.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">B</div>
+            <div>
+                <h2>Business AI</h2>
+                <span>Operations Assistant</span>
+            </div>
+        </div>
+
+        <div class="menu-label">MAIN MENU</div>
+
+        <nav>
+            <a href="{% url 'operations_home' %}" class="nav-link active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="#upload-section" class="nav-link">
+                <span>↑</span> Upload Files
+            </a>
+
+            <a href="#files-section" class="nav-link">
+                <span>▤</span> My Files
+            </a>
+
+            <!-- NEW AI ASSISTANT MENU -->
+            <a href="{% url 'ai_assistant' %}" class="nav-link">
+                <span>🤖</span> AI Assistant
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <div class="user-details">
+                <strong>{{ request.user.username }}</strong>
+                <span>Business User</span>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Header -->
+        <header class="topbar">
+            <div>
+                <h1>Business Dashboard</h1>
+                <p>Manage and analyse your business data.</p>
+            </div>
+
+            <div class="profile">
+                <span class="status-dot"></span>
+                <span>{{ request.user.username }}</span>
+            </div>
+        </header>
+
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+
+            <div>
+                <span class="eyebrow">BUSINESS OVERVIEW</span>
+
+                <h2>Welcome back, {{ request.user.username }}!</h2>
+
+                <p>
+                    Upload your business data and turn it into
+                    meaningful business insights.
+                </p>
+            </div>
+
+            <div class="welcome-icon">📊</div>
+
+        </section>
+
+
+        <!-- Notifications -->
+        {% if messages %}
+            <div class="notifications">
+
+                {% for message in messages %}
+                    <div class="alert {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% endif %}
+
+
+        <!-- Statistics -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon purple">▤</div>
+
+                <div>
+                    <p>Total Uploaded Files</p>
+                    <h2>{{ files|length }}</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+
+                <div>
+                    <p>Supported Format</p>
+                    <h2>CSV</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">↗</div>
+
+                <div>
+                    <p>Data Analysis</p>
+                    <h2>Available</h2>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- Upload Section -->
+        <section class="content-card" id="upload-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Upload Business File</h2>
+                    <p>Import your business sales data for analysis.</p>
+                </div>
+
+                <span class="file-badge">CSV ONLY</span>
+            </div>
+
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  action="{% url 'upload_file' %}"
+                  class="upload-form">
+
+                {% csrf_token %}
+
+                <label for="file-upload" class="upload-area">
+
+                    <div class="upload-icon">↑</div>
+
+                    <h3>Choose a CSV file to upload</h3>
+
+                    <p>
+                        Click below to browse files from your computer.
+                    </p>
+
+                    <span class="browse-button">Choose CSV File</span>
+
+                    <span id="file-name" class="file-name">
+                        No file selected
+                    </span>
+
+                </label>
+
+                <input type="file"
+                       name="file"
+                       id="file-upload"
+                       accept=".csv"
+                       required>
+
+                <button type="submit" class="upload-button">
+                    ↑ &nbsp; Upload Business Data
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- Uploaded Files -->
+        <section class="content-card" id="files-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Your Uploaded Files</h2>
+                    <p>View and analyse your uploaded business datasets.</p>
+                </div>
+
+                <span class="count-badge">
+                    {{ files|length }} Files
+                </span>
+
+            </div>
+
+
+            {% if files %}
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>FILE NAME</th>
+                                <th>UPLOADED DATE</th>
+                                <th>STATUS</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for file in files %}
+
+                                <tr>
+
+                                    <td>
+                                        <div class="file-info">
+                                            <div class="csv-icon">CSV</div>
+
+                                            <div>
+                                                <strong>
+                                                    {{ file.file.name|cut:"business_files/" }}
+                                                </strong>
+
+                                                <span>Business Dataset</span>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        {{ file.uploaded_at|date:"d M Y, h:i A" }}
+                                    </td>
+
+                                    <td>
+                                        <span class="status-badge">
+                                            Uploaded
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="action-buttons">
+
+                                            <a href="{{ file.file.url }}"
+                                               target="_blank"
+                                               class="action-btn view-btn">
+                                                View
+                                            </a>
+
+                                            <a href="{% url 'analyze_file' file.id %}"
+                                               class="action-btn analyse-btn">
+                                                Analyse
+                                            </a>
+
+                                            <a href="{% url 'download_report' file.id %}"
+                                               class="action-btn download-btn">
+                                                Excel
+                                            </a>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <div>📄</div>
+                    <h3>No files uploaded yet</h3>
+                    <p>Upload your first CSV file to get started.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <footer>
+            AI-Powered Business Operations Assistant
+            <span>© 2026</span>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    const fileInput = document.getElementById("file-upload");
+    const fileName = document.getElementById("file-name");
+
+    fileInput.addEventListener("change", function () {
+
+        if (this.files.length > 0) {
+            fileName.textContent = this.files[0].name;
+        } else {
+            fileName.textContent = "No file selected";
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

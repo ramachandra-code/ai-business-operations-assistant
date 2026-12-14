@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Business Assistant</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1d4ed8;
+            font-size: 36px;
+        }
+
+        .header p {
+            color: #64748b;
+        }
+
+        .chat-box {
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 15px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .answer, .error {
+            margin-top: 25px;
+            padding: 22px;
+            border-radius: 10px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        .answer {
+            background: #eff6ff;
+            border-left: 5px solid #2563eb;
+        }
+
+        .error {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .empty-message {
+            background: #fff7ed;
+            color: #9a3412;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>AI Business Assistant</h1>
+
+        <p>
+            Ask questions about your uploaded business data
+            using Gemini AI and RAG.
+        </p>
+
+    </div>
+
+
+    <div class="chat-box">
+
+        {% if files %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <label for="dataset_id">
+                    Select Business Dataset
+                </label>
+
+                <select name="dataset_id" id="dataset_id" required>
+
+                    <option value="">
+                        Choose an uploaded CSV file
+                    </option>
+
+                    {% for file in files %}
+
+                        <option
+                            value="{{ file.id }}"
+                            {% if selected_file_id == file.id|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ file.file.name|cut:"business_files/" }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <label for="question">
+                    Ask your business question
+                </label>
+
+                <textarea
+                    name="question"
+                    id="question"
+                    placeholder="Example: Which product generated the highest revenue?"
+                    maxlength="2000"
+                    required
+                >{{ question }}</textarea>
+
+
+                <button type="submit">
+                    Ask AI Business Assistant
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="empty-message">
+                No CSV files found. Please upload a business dataset
+                from your dashboard before using the AI Assistant.
+            </div>
+
+        {% endif %}
+
+
+        {% if answer %}
+
+            <div class="answer">
+
+                <h3>AI Business Insights</h3>
+
+                {{ answer }}
+
+            </div>
+
+        {% endif %}
+
+
+        {% if error %}
+
+            <div class="error">
+                {{ error }}
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <a href="{% url 'operations_home' %}" class="back">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>
